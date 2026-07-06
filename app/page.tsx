@@ -36,9 +36,9 @@ export default function LandingPage() {
           </Link>
           <Link
             href="/signup"
-            className="rounded-md bg-accent px-4 py-2 font-medium text-accent-foreground"
+            className="gradient-accent rounded-full px-5 py-2 font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.03]"
           >
-            Start free trial
+            Subscribe
           </Link>
         </nav>
       </header>
@@ -56,23 +56,20 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap gap-4">
               <Link
                 href="/signup"
-                className="rounded-md bg-accent px-6 py-3 text-sm font-medium text-accent-foreground"
+                className="gradient-accent rounded-full px-7 py-3 text-sm font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.03]"
               >
-                Start your free trial
+                Subscribe now
               </Link>
               <Link
                 href="/pricing"
-                className="rounded-md border border-border px-6 py-3 text-sm font-medium"
+                className="glass glass-interactive rounded-full px-7 py-3 text-sm font-medium"
               >
                 See pricing
               </Link>
             </div>
-            <p className="mt-3 text-xs text-foreground/50">
-              14 days full access. No card required.
-            </p>
           </div>
 
-          <div className="rounded-xl border border-border bg-surface p-6">
+          <div className="glass rounded-2xl p-6">
             <p className="font-mono text-xs uppercase tracking-wide text-foreground/45">
               Shoulder:Waist · 12 weeks
             </p>
@@ -84,7 +81,7 @@ export default function LandingPage() {
               ].map((snap) => (
                 <div
                   key={snap.tag}
-                  className="flex flex-col overflow-hidden rounded-lg border border-border bg-background"
+                  className="glass flex flex-col overflow-hidden rounded-xl"
                 >
                   <div className="flex aspect-[3/4] w-full items-center justify-center bg-gradient-to-b from-border/50 to-border/10">
                     <svg
@@ -109,10 +106,10 @@ export default function LandingPage() {
           <TickRule count={64} />
         </div>
 
-        <section className="border-t border-border bg-surface">
-          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-10 px-6 py-16 sm:grid-cols-3">
+        <section className="border-t border-border">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 px-6 py-16 sm:grid-cols-3">
             {FEATURES.map((f) => (
-              <div key={f.label}>
+              <div key={f.label} className="glass glass-interactive rounded-2xl p-6">
                 <span className="font-mono text-xs uppercase tracking-wide text-accent">
                   {f.label}
                 </span>
@@ -125,13 +122,13 @@ export default function LandingPage() {
 
         <section className="mx-auto w-full max-w-6xl px-6 py-20 text-center">
           <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-            Start today. See the first real comparison in a week.
+            Start today. See your first real comparison in a week.
           </h2>
           <Link
             href="/signup"
-            className="mt-6 inline-block rounded-md bg-accent px-6 py-3 text-sm font-medium text-accent-foreground"
+            className="gradient-accent mt-6 inline-block rounded-full px-7 py-3 text-sm font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.03]"
           >
-            Start your free trial
+            Subscribe now
           </Link>
         </section>
       </main>

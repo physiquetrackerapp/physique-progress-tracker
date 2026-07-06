@@ -9,7 +9,7 @@ export default async function BillingPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
 
   return (
     <div className="mx-auto w-full max-w-lg">
@@ -25,9 +25,7 @@ export default async function BillingPage() {
       ) : (
         <div className="mt-8 flex flex-col gap-4">
           <p className="text-sm text-foreground/65">
-            {status.access === "trial"
-              ? `You have ${status.daysRemaining} day${status.daysRemaining === 1 ? "" : "s"} left in your free trial with full access. Subscribe to keep it going after your trial ends.`
-              : "Your free trial has ended. Subscribe to keep logging and viewing your progress."}
+            Subscribe to unlock check-ins, comparisons, and shareable progress cards.
           </p>
           <UpgradeButtons />
         </div>

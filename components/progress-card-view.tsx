@@ -26,7 +26,6 @@ export function ProgressCardView({ hasAccess }: { hasAccess: boolean }) {
   if (!hasAccess) {
     return (
       <p className="text-sm text-foreground/60">
-        Your trial has ended.{" "}
         <a href="/settings/billing" className="text-accent underline">
           Subscribe
         </a>{" "}
@@ -76,11 +75,11 @@ export function ProgressCardView({ hasAccess }: { hasAccess: boolean }) {
       {before && after && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageUrl} alt="Progress card" className="w-full rounded-lg border border-border" />
+          <img src={imageUrl} alt="Progress card" className="glass w-full rounded-2xl p-2" />
           <a
             href={imageUrl}
             download="progress-card.png"
-            className="w-fit rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground"
+            className="gradient-accent w-fit rounded-full px-6 py-3 text-sm font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.03]"
           >
             Download
           </a>

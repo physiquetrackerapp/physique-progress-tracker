@@ -25,7 +25,7 @@ export function UpgradeButtons() {
           key={plan}
           onClick={() => upgrade(plan)}
           disabled={loading !== null}
-          className="flex flex-col items-start rounded-lg border border-border bg-surface px-5 py-4 text-left hover:border-accent disabled:opacity-50"
+          className="glass glass-interactive flex flex-col items-start rounded-2xl px-6 py-5 text-left disabled:opacity-50"
         >
           <span className="font-medium">{PLAN_DISPLAY[plan].label}</span>
           <span className="font-mono text-sm text-foreground/60">{PLAN_DISPLAY[plan].price}</span>
@@ -51,7 +51,7 @@ export function ManageBillingButton() {
     <button
       onClick={manage}
       disabled={loading}
-      className="w-fit rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground disabled:opacity-50"
+      className="gradient-accent w-fit rounded-full px-6 py-3 text-sm font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.03] disabled:opacity-50 disabled:hover:scale-100"
     >
       {loading ? "Loading…" : "Manage billing"}
     </button>

@@ -9,7 +9,7 @@ export default async function ProgressCardPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
 
   return (
     <div className="mx-auto w-full max-w-2xl">

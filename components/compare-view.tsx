@@ -68,7 +68,6 @@ export function CompareView() {
   if (locked) {
     return (
       <p className="text-sm text-foreground/60">
-        Your trial has ended.{" "}
         <a href="/settings/billing" className="text-accent underline">
           Subscribe
         </a>{" "}
@@ -142,7 +141,7 @@ export function CompareView() {
                 </span>
               </div>
             ))}
-            <div className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background font-mono text-xs text-accent">
+            <div className="gradient-accent absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-mono text-xs text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.4)]">
               →
             </div>
           </div>
@@ -154,7 +153,7 @@ export function CompareView() {
               const d = delta(a, b);
               if (a == null && b == null) return null;
               return (
-                <div key={key} className="rounded-lg border border-border bg-surface p-3">
+                <div key={key} className="glass glass-interactive rounded-2xl p-4">
                   <p className="text-xs text-foreground/50">{label}</p>
                   <p className="mt-1 font-mono text-sm tabular-nums text-foreground/70">
                     {a ?? "—"} → {b ?? "—"}

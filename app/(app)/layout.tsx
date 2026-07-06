@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between border-b border-border bg-surface px-6 py-3">
+      <header className="glass sticky top-0 z-10 flex items-center justify-between px-6 py-3">
         <Link href="/dashboard" className="font-display font-semibold tracking-tight">
           Physique Tracker
         </Link>

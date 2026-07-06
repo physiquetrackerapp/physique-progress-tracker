@@ -69,7 +69,7 @@ export function CheckInForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
+      <section className="glass flex flex-col gap-4 rounded-2xl p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-mono text-xs uppercase tracking-wide text-foreground/50">Photos</h2>
           <input
@@ -128,7 +128,7 @@ export function CheckInForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-fit rounded-md bg-accent px-6 py-3 text-sm font-medium text-accent-foreground disabled:opacity-50"
+        className="gradient-accent w-fit rounded-full px-7 py-3 text-sm font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.03] disabled:opacity-50 disabled:hover:scale-100"
       >
         {submitting ? "Saving…" : "Save check-in"}
       </button>

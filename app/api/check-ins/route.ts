@@ -11,7 +11,7 @@ export async function GET() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
   if (!hasFullAccess(status)) {
     return NextResponse.json({ checkIns: [], accountStatus: status });
   }
@@ -54,9 +54,9 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
   if (!hasFullAccess(status)) {
-    return NextResponse.json({ error: "Your trial has ended — subscribe to keep logging check-ins" }, { status: 403 });
+    return NextResponse.json({ error: "Subscribe to log check-ins" }, { status: 403 });
   }
 
   const body = await request.json();

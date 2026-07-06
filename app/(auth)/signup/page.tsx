@@ -13,13 +13,13 @@ export default function SignupPage() {
         Physique Tracker
       </Link>
       <h1 className="mt-6 font-display text-2xl font-semibold tracking-tight">
-        Start your free trial
+        Create your account
       </h1>
       <p className="mt-1 text-sm text-foreground/60">
-        14 days full access. No card required.
+        A subscription is required to log check-ins and view your progress.
       </p>
 
-      <form action={formAction} className="mt-8 flex flex-col gap-4">
+      <form action={formAction} className="glass mt-8 flex flex-col gap-4 rounded-2xl p-6">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className="text-sm font-medium">
             Email
@@ -55,9 +55,9 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
+          className="gradient-accent mt-2 rounded-full px-4 py-2.5 text-sm font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
         >
-          {pending ? "Creating account…" : "Start free trial"}
+          {pending ? "Creating account…" : "Create account"}
         </button>
       </form>
 

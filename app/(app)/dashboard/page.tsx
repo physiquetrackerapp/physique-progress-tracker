@@ -13,7 +13,7 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
 
   if (!hasFullAccess(status)) {
     return (
@@ -22,13 +22,13 @@ export default async function DashboardPage() {
           <h1 className="font-display text-2xl font-semibold tracking-tight">Dashboard</h1>
           <PlanBadge status={status} />
         </div>
-        <div className="rounded-lg border border-dashed border-border p-8 text-center">
+        <div className="glass rounded-2xl p-10 text-center">
           <p className="text-sm text-foreground/60">
-            Your trial has ended. Subscribe to keep logging and viewing your progress.
+            Subscribe to unlock your dashboard, check-ins, and progress tracking.
           </p>
           <a
             href="/settings/billing"
-            className="mt-3 inline-block text-sm font-medium text-accent underline"
+            className="gradient-accent mt-4 inline-block rounded-full px-6 py-2.5 text-sm font-medium text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)] transition-transform hover:scale-[1.03]"
           >
             Subscribe
           </a>
@@ -95,36 +95,40 @@ export default async function DashboardPage() {
         <PlanBadge status={status} />
       </div>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[220px_1fr]">
-        <div className="flex flex-row gap-8 border-b border-border pb-8 lg:flex-col lg:gap-10 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-10">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="glass glass-interactive rounded-2xl p-5">
           <Stat
             label="Weight"
             value={latestMeasurements?.weight_kg != null ? String(latestMeasurements.weight_kg) : "—"}
             unit="kg"
           />
+        </div>
+        <div className="glass glass-interactive rounded-2xl p-5">
           <Stat
             label="Shoulder:Waist"
             value={latestRatio != null ? String(latestRatio) : "—"}
             tone="accent"
           />
+        </div>
+        <div className="glass glass-interactive rounded-2xl p-5">
           <Stat label="Check-ins" value={String(entries.length)} tone="positive" />
         </div>
+      </div>
 
-        <div className="flex flex-col gap-10">
-          <section>
-            <h2 className="mb-3 font-mono text-xs uppercase tracking-wide text-foreground/50">
-              Trend
-            </h2>
-            <TrendChart data={trendData} />
-          </section>
+      <div className="flex flex-col gap-6">
+        <section className="glass rounded-2xl p-6">
+          <h2 className="mb-4 font-mono text-xs uppercase tracking-wide text-foreground/50">
+            Trend
+          </h2>
+          <TrendChart data={trendData} />
+        </section>
 
-          <section>
-            <h2 className="mb-3 font-mono text-xs uppercase tracking-wide text-foreground/50">
-              Timeline
-            </h2>
-            <TimelineList entries={entries} />
-          </section>
-        </div>
+        <section className="glass rounded-2xl p-6">
+          <h2 className="mb-4 font-mono text-xs uppercase tracking-wide text-foreground/50">
+            Timeline
+          </h2>
+          <TimelineList entries={entries} />
+        </section>
       </div>
     </div>
   );

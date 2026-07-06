@@ -23,9 +23,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
   if (!hasFullAccess(status)) {
-    return NextResponse.json({ error: "Your trial has ended — subscribe to view this check-in" }, { status: 403 });
+    return NextResponse.json({ error: "Subscribe to view this check-in" }, { status: 403 });
   }
 
   const measurements = Array.isArray(checkIn.measurements)

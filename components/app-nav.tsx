@@ -23,10 +23,10 @@ export function AppNav() {
           <Link
             key={href}
             href={href}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-2 transition-colors ${
+            className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 transition-all duration-200 ${
               active
-                ? "bg-accent/10 text-accent"
-                : "text-foreground/60 hover:text-foreground"
+                ? "gradient-accent text-accent-foreground shadow-[0_4px_16px_rgba(168,118,62,0.35)]"
+                : "text-foreground/60 hover:bg-foreground/5 hover:text-foreground"
             }`}
           >
             <Icon size={15} strokeWidth={2} />

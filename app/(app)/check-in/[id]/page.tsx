@@ -25,13 +25,13 @@ export default async function CheckInDetailPage({
 
   if (!checkIn || checkIn.user_id !== user.id) notFound();
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
   if (!hasFullAccess(status)) {
     return (
       <div className="mx-auto max-w-lg text-center">
-        <h1 className="font-display text-xl font-semibold">Trial ended</h1>
+        <h1 className="font-display text-xl font-semibold">Subscription required</h1>
         <p className="mt-2 text-sm text-foreground/60">
-          Subscribe to keep viewing your check-ins and progress.
+          Subscribe to view your check-ins and progress.
         </p>
       </div>
     );

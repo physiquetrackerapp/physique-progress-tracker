@@ -44,7 +44,7 @@ export async function GET(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
-  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  const status = await getAccountStatus(supabase, user.id);
   if (!hasFullAccess(status)) {
     return new Response("Subscribe to export a progress card", { status: 403 });
   }
