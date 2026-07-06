@@ -9,8 +9,11 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-6 py-12">
-      <h1 className="text-2xl font-semibold tracking-tight">Log in</h1>
-      <p className="mt-1 text-sm text-neutral-500">Welcome back — track your progress.</p>
+      <Link href="/" className="font-display text-sm font-semibold tracking-tight">
+        Physique Tracker
+      </Link>
+      <h1 className="mt-6 font-display text-2xl font-semibold tracking-tight">Log in</h1>
+      <p className="mt-1 text-sm text-foreground/60">Welcome back — track your progress.</p>
 
       <form action={formAction} className="mt-8 flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
@@ -23,7 +26,7 @@ export default function LoginPage() {
             type="email"
             required
             autoComplete="email"
-            className="rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100"
+            className="rounded-md border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -36,24 +39,24 @@ export default function LoginPage() {
             type="password"
             required
             autoComplete="current-password"
-            className="rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-neutral-900 dark:border-neutral-700 dark:focus:border-neutral-100"
+            className="rounded-md border border-border bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
           />
         </div>
 
-        {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
+        {state?.error && <p className="text-sm text-emphasis">{state.error}</p>}
 
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 rounded-md bg-neutral-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+          className="mt-2 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-foreground disabled:opacity-50"
         >
           {pending ? "Logging in…" : "Log in"}
         </button>
       </form>
 
-      <p className="mt-6 text-sm text-neutral-500">
+      <p className="mt-6 text-sm text-foreground/60">
         No account?{" "}
-        <Link href="/signup" className="font-medium text-neutral-900 underline dark:text-white">
+        <Link href="/signup" className="font-medium text-accent underline">
           Sign up
         </Link>
       </p>

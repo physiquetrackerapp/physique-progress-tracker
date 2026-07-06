@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "../(auth)/actions";
+import { AppNav } from "@/components/app-nav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient();
@@ -15,32 +17,23 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
-        <Link href="/dashboard" className="font-semibold tracking-tight">
+      <header className="flex items-center justify-between border-b border-border bg-surface px-6 py-3">
+        <Link href="/dashboard" className="font-display font-semibold tracking-tight">
           Physique Tracker
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/dashboard" className="hover:underline">
-            Dashboard
-          </Link>
-          <Link href="/check-in/new" className="hover:underline">
-            New check-in
-          </Link>
-          <Link href="/compare" className="hover:underline">
-            Compare
-          </Link>
-          <Link href="/progress-card" className="hover:underline">
-            Share
-          </Link>
-          <Link href="/settings/billing" className="hover:underline">
-            Billing
-          </Link>
+        <div className="flex items-center gap-2">
+          <AppNav />
           <form action={signOut}>
-            <button type="submit" className="text-neutral-500 hover:underline">
-              Log out
+            <button
+              type="submit"
+              aria-label="Log out"
+              title="Log out"
+              className="flex items-center rounded-md p-2 text-foreground/50 hover:text-emphasis"
+            >
+              <LogOut size={16} strokeWidth={2} />
             </button>
           </form>
-        </nav>
+        </div>
       </header>
       <main className="flex-1 px-6 py-8">{children}</main>
     </div>

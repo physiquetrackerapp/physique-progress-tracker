@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
-import { getUserPlan } from "@/lib/entitlements";
+import { getAccountStatus, hasFullAccess } from "@/lib/entitlements";
 
 async function loadCheckIn(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -44,9 +44,9 @@ export async function GET(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
-  const plan = await getUserPlan(supabase, user.id);
-  if (plan !== "paid") {
-    return new Response("Upgrade required to export a progress card", { status: 403 });
+  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  if (!hasFullAccess(status)) {
+    return new Response("Subscribe to export a progress card", { status: 403 });
   }
 
   const [before, after] = await Promise.all([

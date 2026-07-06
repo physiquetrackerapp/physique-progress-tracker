@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { checkInSchema } from "@/lib/validation/check-in";
 import { computeRatios } from "@/lib/ratios";
-import { getUserPlan, freeVisibleCheckInIds } from "@/lib/entitlements";
+import { getAccountStatus, hasFullAccess } from "@/lib/entitlements";
 
 export async function GET() {
   const supabase = await createClient();
@@ -10,6 +10,11 @@ export async function GET() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  if (!hasFullAccess(status)) {
+    return NextResponse.json({ checkIns: [], accountStatus: status });
+  }
 
   const { data: checkIns, error } = await supabase
     .from("check_ins")
@@ -19,38 +24,27 @@ export async function GET() {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const plan = await getUserPlan(supabase, user.id);
-  const visibleIds =
-    plan === "paid"
-      ? null
-      : freeVisibleCheckInIds(
-          checkIns.map((c) => ({ id: c.id, checkInDate: c.check_in_date }))
-        );
-
   const result = checkIns.map((c) => {
     const measurements = Array.isArray(c.measurements) ? c.measurements[0] : c.measurements;
-    const locked = visibleIds !== null && !visibleIds.has(c.id);
     return {
       id: c.id,
       checkInDate: c.check_in_date,
       note: c.note,
-      locked,
-      measurements: locked ? null : measurements ?? null,
-      ratios:
-        locked || !measurements
-          ? null
-          : computeRatios({
-              waistCm: measurements.waist_cm,
-              chestCm: measurements.chest_cm,
-              shouldersCm: measurements.shoulders_cm,
-              leftArmCm: measurements.left_arm_cm,
-              rightArmCm: measurements.right_arm_cm,
-            }),
+      measurements: measurements ?? null,
+      ratios: measurements
+        ? computeRatios({
+            waistCm: measurements.waist_cm,
+            chestCm: measurements.chest_cm,
+            shouldersCm: measurements.shoulders_cm,
+            leftArmCm: measurements.left_arm_cm,
+            rightArmCm: measurements.right_arm_cm,
+          })
+        : null,
       photoCount: c.photos?.length ?? 0,
     };
   });
 
-  return NextResponse.json({ checkIns: result, plan });
+  return NextResponse.json({ checkIns: result, accountStatus: status });
 }
 
 export async function POST(request: Request) {
@@ -59,6 +53,11 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  if (!hasFullAccess(status)) {
+    return NextResponse.json({ error: "Your trial has ended — subscribe to keep logging check-ins" }, { status: 403 });
+  }
 
   const body = await request.json();
   const parsed = checkInSchema.safeParse(body);

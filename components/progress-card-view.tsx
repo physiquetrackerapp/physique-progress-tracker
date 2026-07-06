@@ -2,41 +2,42 @@
 
 import { useEffect, useState } from "react";
 
-type ListEntry = { id: string; checkInDate: string; locked: boolean };
+type ListEntry = { id: string; checkInDate: string };
 
-export function ProgressCardView({ plan }: { plan: "free" | "paid" }) {
+export function ProgressCardView({ hasAccess }: { hasAccess: boolean }) {
   const [entries, setEntries] = useState<ListEntry[]>([]);
   const [before, setBefore] = useState("");
   const [after, setAfter] = useState("");
 
   useEffect(() => {
+    if (!hasAccess) return;
     fetch("/api/check-ins")
       .then((r) => r.json())
       .then((data) => {
-        const unlocked: ListEntry[] = data.checkIns.filter((c: ListEntry) => !c.locked);
-        setEntries(unlocked);
-        if (unlocked.length >= 2) {
-          setBefore(unlocked[unlocked.length - 1].id);
-          setAfter(unlocked[0].id);
+        const checkIns: ListEntry[] = data.checkIns;
+        setEntries(checkIns);
+        if (checkIns.length >= 2) {
+          setBefore(checkIns[checkIns.length - 1].id);
+          setAfter(checkIns[0].id);
         }
       });
-  }, []);
+  }, [hasAccess]);
 
-  if (plan !== "paid") {
+  if (!hasAccess) {
     return (
-      <p className="text-sm text-neutral-500">
-        Shareable progress-card exports are a paid feature.{" "}
-        <a href="/settings/billing" className="underline">
-          Upgrade to unlock
-        </a>
-        .
+      <p className="text-sm text-foreground/60">
+        Your trial has ended.{" "}
+        <a href="/settings/billing" className="text-accent underline">
+          Subscribe
+        </a>{" "}
+        to export a progress card.
       </p>
     );
   }
 
   if (entries.length < 2) {
     return (
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-foreground/60">
         Log at least two check-ins to generate a progress card.
       </p>
     );
@@ -50,7 +51,7 @@ export function ProgressCardView({ plan }: { plan: "free" | "paid" }) {
         <select
           value={before}
           onChange={(e) => setBefore(e.target.value)}
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700"
+          className="rounded-md border border-border bg-surface px-3 py-2 font-mono text-sm"
         >
           {entries.map((e) => (
             <option key={e.id} value={e.id}>
@@ -58,11 +59,11 @@ export function ProgressCardView({ plan }: { plan: "free" | "paid" }) {
             </option>
           ))}
         </select>
-        <span className="self-center text-sm text-neutral-500">→</span>
+        <span className="self-center text-sm text-foreground/50">→</span>
         <select
           value={after}
           onChange={(e) => setAfter(e.target.value)}
-          className="rounded-md border border-neutral-300 px-3 py-2 text-sm dark:border-neutral-700"
+          className="rounded-md border border-border bg-surface px-3 py-2 font-mono text-sm"
         >
           {entries.map((e) => (
             <option key={e.id} value={e.id}>
@@ -75,11 +76,11 @@ export function ProgressCardView({ plan }: { plan: "free" | "paid" }) {
       {before && after && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={imageUrl} alt="Progress card" className="w-full rounded-lg" />
+          <img src={imageUrl} alt="Progress card" className="w-full rounded-lg border border-border" />
           <a
             href={imageUrl}
             download="progress-card.png"
-            className="w-fit rounded-md bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-neutral-900"
+            className="w-fit rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground"
           >
             Download
           </a>

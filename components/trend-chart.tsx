@@ -21,27 +21,42 @@ export type TrendPoint = {
 export function TrendChart({ data }: { data: TrendPoint[] }) {
   if (data.length < 2) {
     return (
-      <p className="text-sm text-neutral-500">
+      <p className="text-sm text-foreground/60">
         Log at least two check-ins to see your trend chart.
       </p>
     );
   }
 
   return (
-    <div className="h-72 w-full">
+    <div className="h-72 w-full font-mono text-foreground/50">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" className="stroke-neutral-200 dark:stroke-neutral-800" />
-          <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-          <YAxis tick={{ fontSize: 12 }} />
-          <Tooltip />
-          <Legend />
-          <Line type="monotone" dataKey="waistCm" name="Waist (cm)" stroke="#525252" strokeWidth={2} dot={false} />
+          <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" />
+          <XAxis dataKey="date" tick={{ fontSize: 11, fill: "currentColor" }} />
+          <YAxis tick={{ fontSize: 11, fill: "currentColor" }} />
+          <Tooltip
+            contentStyle={{
+              background: "var(--surface)",
+              border: "1px solid var(--border)",
+              borderRadius: 6,
+              fontFamily: "var(--font-mono)",
+              fontSize: 12,
+            }}
+          />
+          <Legend wrapperStyle={{ fontSize: 12 }} />
+          <Line
+            type="monotone"
+            dataKey="waistCm"
+            name="Waist (cm)"
+            stroke="var(--accent)"
+            strokeWidth={2}
+            dot={false}
+          />
           <Line
             type="monotone"
             dataKey="shoulderToWaist"
             name="Shoulder:Waist"
-            stroke="#2563eb"
+            stroke="var(--positive)"
             strokeWidth={2}
             dot={false}
           />

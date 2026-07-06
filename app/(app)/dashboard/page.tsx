@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { computeRatios } from "@/lib/ratios";
-import { getUserPlan, freeVisibleCheckInIds } from "@/lib/entitlements";
+import { getAccountStatus, hasFullAccess } from "@/lib/entitlements";
 import { PlanBadge } from "@/components/plan-badge";
 import { TimelineList } from "@/components/timeline-list";
 import { TrendChart, type TrendPoint } from "@/components/trend-chart";
+import { Stat } from "@/components/ui/stat";
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -12,7 +13,29 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const plan = await getUserPlan(supabase, user.id);
+  const status = await getAccountStatus(supabase, user.id, user.created_at);
+
+  if (!hasFullAccess(status)) {
+    return (
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+        <div className="flex items-center justify-between">
+          <h1 className="font-display text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <PlanBadge status={status} />
+        </div>
+        <div className="rounded-lg border border-dashed border-border p-8 text-center">
+          <p className="text-sm text-foreground/60">
+            Your trial has ended. Subscribe to keep logging and viewing your progress.
+          </p>
+          <a
+            href="/settings/billing"
+            className="mt-3 inline-block text-sm font-medium text-accent underline"
+          >
+            Subscribe
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   const { data: checkIns } = await supabase
     .from("check_ins")
@@ -21,34 +44,26 @@ export default async function DashboardPage() {
     .order("check_in_date", { ascending: false });
 
   const all = checkIns ?? [];
-  const visibleIds =
-    plan === "paid"
-      ? null
-      : freeVisibleCheckInIds(all.map((c) => ({ id: c.id, checkInDate: c.check_in_date })));
 
   const entries = all.map((c) => {
     const measurements = Array.isArray(c.measurements) ? c.measurements[0] : c.measurements;
-    const locked = visibleIds !== null && !visibleIds.has(c.id);
     return {
       id: c.id,
       checkInDate: c.check_in_date,
-      locked,
       photoCount: c.photos?.length ?? 0,
-      ratios:
-        locked || !measurements
-          ? null
-          : computeRatios({
-              waistCm: measurements.waist_cm,
-              chestCm: measurements.chest_cm,
-              shouldersCm: measurements.shoulders_cm,
-              leftArmCm: measurements.left_arm_cm,
-              rightArmCm: measurements.right_arm_cm,
-            }),
+      ratios: measurements
+        ? computeRatios({
+            waistCm: measurements.waist_cm,
+            chestCm: measurements.chest_cm,
+            shouldersCm: measurements.shoulders_cm,
+            leftArmCm: measurements.left_arm_cm,
+            rightArmCm: measurements.right_arm_cm,
+          })
+        : null,
     };
   });
 
   const trendData: TrendPoint[] = entries
-    .filter((e) => !e.locked)
     .slice()
     .reverse()
     .map((e) => {
@@ -65,26 +80,52 @@ export default async function DashboardPage() {
       };
     });
 
+  const latest = all[0];
+  const latestMeasurements = latest
+    ? Array.isArray(latest.measurements)
+      ? latest.measurements[0]
+      : latest.measurements
+    : null;
+  const latestRatio = entries[0]?.ratios?.shoulderToWaist ?? null;
+
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-10">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <PlanBadge plan={plan} />
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <PlanBadge status={status} />
       </div>
 
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">
-          Trend
-        </h2>
-        <TrendChart data={trendData} />
-      </section>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[220px_1fr]">
+        <div className="flex flex-row gap-8 border-b border-border pb-8 lg:flex-col lg:gap-10 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-10">
+          <Stat
+            label="Weight"
+            value={latestMeasurements?.weight_kg != null ? String(latestMeasurements.weight_kg) : "—"}
+            unit="kg"
+          />
+          <Stat
+            label="Shoulder:Waist"
+            value={latestRatio != null ? String(latestRatio) : "—"}
+            tone="accent"
+          />
+          <Stat label="Check-ins" value={String(entries.length)} tone="positive" />
+        </div>
 
-      <section>
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">
-          Timeline
-        </h2>
-        <TimelineList entries={entries} />
-      </section>
+        <div className="flex flex-col gap-10">
+          <section>
+            <h2 className="mb-3 font-mono text-xs uppercase tracking-wide text-foreground/50">
+              Trend
+            </h2>
+            <TrendChart data={trendData} />
+          </section>
+
+          <section>
+            <h2 className="mb-3 font-mono text-xs uppercase tracking-wide text-foreground/50">
+              Timeline
+            </h2>
+            <TimelineList entries={entries} />
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { computeRatios } from "@/lib/ratios";
-import { getUserPlan, canFreeUserAccessCheckIn } from "@/lib/entitlements";
+import { getAccountStatus, hasFullAccess } from "@/lib/entitlements";
 
 const SIGNED_URL_TTL_SECONDS = 300;
 
@@ -23,21 +23,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  const plan = await getUserPlan(supabase, user.id);
-  if (plan !== "paid") {
-    const { data: allCheckIns } = await supabase
-      .from("check_ins")
-      .select("id, check_in_date")
-      .eq("user_id", user.id)
-      .order("check_in_date", { ascending: false });
-
-    const allowed = canFreeUserAccessCheckIn(
-      id,
-      (allCheckIns ?? []).map((c) => ({ id: c.id, checkInDate: c.check_in_date }))
-    );
-    if (!allowed) {
-      return NextResponse.json({ error: "Upgrade required to view this check-in" }, { status: 403 });
-    }
+  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  if (!hasFullAccess(status)) {
+    return NextResponse.json({ error: "Your trial has ended — subscribe to view this check-in" }, { status: 403 });
   }
 
   const measurements = Array.isArray(checkIn.measurements)

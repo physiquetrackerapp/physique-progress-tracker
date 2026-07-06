@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { computeRatios } from "@/lib/ratios";
-import { getUserPlan, canFreeUserAccessCheckIn } from "@/lib/entitlements";
+import { getAccountStatus, hasFullAccess } from "@/lib/entitlements";
 
 const SIGNED_URL_TTL_SECONDS = 300;
 
@@ -25,27 +25,16 @@ export default async function CheckInDetailPage({
 
   if (!checkIn || checkIn.user_id !== user.id) notFound();
 
-  const plan = await getUserPlan(supabase, user.id);
-  if (plan !== "paid") {
-    const { data: allCheckIns } = await supabase
-      .from("check_ins")
-      .select("id, check_in_date")
-      .eq("user_id", user.id)
-      .order("check_in_date", { ascending: false });
-    const allowed = canFreeUserAccessCheckIn(
-      id,
-      (allCheckIns ?? []).map((c) => ({ id: c.id, checkInDate: c.check_in_date }))
+  const status = await getAccountStatus(supabase, user.id, user.created_at);
+  if (!hasFullAccess(status)) {
+    return (
+      <div className="mx-auto max-w-lg text-center">
+        <h1 className="font-display text-xl font-semibold">Trial ended</h1>
+        <p className="mt-2 text-sm text-foreground/60">
+          Subscribe to keep viewing your check-ins and progress.
+        </p>
+      </div>
     );
-    if (!allowed) {
-      return (
-        <div className="mx-auto max-w-lg text-center">
-          <h1 className="text-xl font-semibold">Upgrade required</h1>
-          <p className="mt-2 text-sm text-neutral-500">
-            This check-in is outside your free-tier history. Upgrade to view your full timeline.
-          </p>
-        </div>
-      );
-    }
   }
 
   const measurements = Array.isArray(checkIn.measurements)
@@ -72,8 +61,10 @@ export default async function CheckInDetailPage({
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">{checkIn.check_in_date}</h1>
-      {checkIn.note && <p className="text-sm text-neutral-600 dark:text-neutral-400">{checkIn.note}</p>}
+      <h1 className="font-display text-2xl font-semibold tracking-tight">
+        {checkIn.check_in_date}
+      </h1>
+      {checkIn.note && <p className="text-sm text-foreground/65">{checkIn.note}</p>}
 
       {photos.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -103,9 +94,9 @@ export default async function CheckInDetailPage({
             ["Right arm", measurements.right_arm_cm, "cm"],
           ].map(([label, value, unit]) =>
             value != null ? (
-              <div key={label as string} className="rounded-md border border-neutral-200 p-3 dark:border-neutral-800">
-                <p className="text-xs text-neutral-500">{label}</p>
-                <p className="text-lg font-semibold">
+              <div key={label as string} className="rounded-md border border-border bg-surface p-3">
+                <p className="text-xs text-foreground/50">{label}</p>
+                <p className="font-mono text-lg tabular-nums">
                   {value} {unit}
                 </p>
               </div>
@@ -115,7 +106,7 @@ export default async function CheckInDetailPage({
       )}
 
       {ratios && (
-        <section className="flex gap-6 text-sm">
+        <section className="flex gap-6 font-mono text-sm tabular-nums">
           {ratios.shoulderToWaist != null && <p>Shoulder:Waist — {ratios.shoulderToWaist}</p>}
           {ratios.armToWaist != null && <p>Arm:Waist — {ratios.armToWaist}</p>}
           {ratios.chestToWaist != null && <p>Chest:Waist — {ratios.chestToWaist}</p>}

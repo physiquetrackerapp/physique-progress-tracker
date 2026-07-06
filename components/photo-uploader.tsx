@@ -49,7 +49,7 @@ export function PhotoUploader({
         onChange={(e) => handleFiles(e.target.files)}
         className="text-sm"
       />
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-emphasis">{error}</p>}
       {photos.length > 0 && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {photos.map((p, i) => (
@@ -63,7 +63,7 @@ export function PhotoUploader({
               <select
                 value={p.angle}
                 onChange={(e) => setAngle(i, e.target.value)}
-                className="rounded border border-neutral-300 px-1.5 py-1 text-xs dark:border-neutral-700"
+                className="rounded border border-border bg-surface px-1.5 py-1 text-xs"
               >
                 <option value="front">Front</option>
                 <option value="back">Back</option>
@@ -73,7 +73,7 @@ export function PhotoUploader({
               <button
                 type="button"
                 onClick={() => removeAt(i)}
-                className="text-xs text-red-600 underline"
+                className="text-xs text-emphasis underline"
               >
                 Remove
               </button>

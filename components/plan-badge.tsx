@@ -1,19 +1,32 @@
 import Link from "next/link";
+import type { AccountStatus } from "@/lib/entitlements";
 
-export function PlanBadge({ plan }: { plan: "free" | "paid" }) {
-  if (plan === "paid") {
+export function PlanBadge({ status }: { status: AccountStatus }) {
+  if (status.access === "paid") {
     return (
-      <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400">
-        Paid plan
+      <span className="rounded-full border border-positive/30 bg-positive/10 px-2.5 py-1 font-mono text-xs font-medium text-positive">
+        Subscribed
       </span>
     );
   }
+
+  if (status.access === "trial") {
+    return (
+      <Link
+        href="/settings/billing"
+        className="rounded-full border border-border bg-surface px-2.5 py-1 font-mono text-xs font-medium text-foreground/70 hover:border-accent hover:text-accent"
+      >
+        {status.daysRemaining} day{status.daysRemaining === 1 ? "" : "s"} left in trial
+      </Link>
+    );
+  }
+
   return (
     <Link
       href="/settings/billing"
-      className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+      className="rounded-full border border-emphasis/30 bg-emphasis/10 px-2.5 py-1 font-mono text-xs font-medium text-emphasis"
     >
-      Free plan — upgrade for full history
+      Trial ended — subscribe
     </Link>
   );
 }
